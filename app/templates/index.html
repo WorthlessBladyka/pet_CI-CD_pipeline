@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>URL Shortener</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --muted:#94a3b8; --accent:#38bdf8; --ok:#4ade80; --err:#f87171; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 40px 16px;
+      background: radial-gradient(circle at top, #1e293b, #0f172a);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #e2e8f0;
+    }
+    main { max-width: 900px; margin: 0 auto; }
+    h1 { margin: 0 0 24px; font-size: 28px; }
+    h2 { margin: 36px 0 12px; font-size: 18px; color: var(--muted); font-weight: 500; }
+
+    form { display: flex; gap: 8px; }
+    input[type=url] {
+      flex: 1; padding: 14px 16px; border-radius: 10px; border: 1px solid #334155;
+      background: var(--card); color: inherit; font-size: 15px; outline: none;
+    }
+    input[type=url]:focus { border-color: var(--accent); }
+    button {
+      padding: 14px 22px; border-radius: 10px; border: 0; cursor: pointer;
+      background: var(--accent); color: #0f172a; font-weight: 600; font-size: 15px;
+    }
+    button:hover { background: #22d3ee; }
+
+    .flash { list-style: none; padding: 0; margin: 16px 0 0; }
+    .flash li { padding: 10px 14px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
+    .flash .success { background: rgba(74,222,128,.15); color: var(--ok); }
+    .flash .error   { background: rgba(248,113,113,.15); color: var(--err); }
+
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 12px 14px; text-align: left; font-size: 14px; border-bottom: 1px solid #334155; }
+    th { color: var(--muted); font-weight: 500; background: #16213b; }
+    tr:last-child td { border-bottom: 0; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .url { max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>🔗 URL Shortener</h1>
+
+  <form method="post" action="{{ url_for('index') }}">
+    <input type="url" name="url" placeholder="https://example.com/очень/длинный/путь" required autofocus>
+    <button type="submit">Сократить</button>
+  </form>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flash">
+        {% for cat, msg in messages %}
+          <li class="{{ cat }}">{{ msg }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  {% if links %}
+    <h2>Последние ссылки</h2>
+    <table>
+      <thead>
+        <tr><th>Короткая</th><th>Оригинал</th><th>Клики</th><th>Создана</th></tr>
+      </thead>
+      <tbody>
+        {% for l in links %}
+          <tr>
+            <td><a href="/{{ l['code'] }}" target="_blank" rel="noopener">{{ host }}{{ l['code'] }}</a></td>
+            <td class="url" title="{{ l['url'] }}">{{ l['url'] }}</td>
+            <td>{{ l['clicks'] }}</td>
+            <td>{{ l['created_at'] }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Пока нет ссылок — создай первую 👆</p>
+  {% endif %}
+</main>
+</body>
+</html>
