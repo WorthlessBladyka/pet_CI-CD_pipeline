@@ -1,0 +1,53 @@
+services:
+  app:
+    build: ./application
+    container_name: shortener-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      ENV: PROD
+      DB_HOST: db
+      DB_PORT: 5432
+    expose:
+      - "5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - shortener-net
+
+  db:
+    image: postgres:16-alpine
+    container_name: shortener-db
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - shortener-net
+
+  reverse-proxy:
+    build: ./reverse-proxy
+    container_name: shortener-proxy
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - shortener-net
+
+volumes:
+  postgres_data:
+
+networks:
+  shortener-net:
+    driver: bridge
